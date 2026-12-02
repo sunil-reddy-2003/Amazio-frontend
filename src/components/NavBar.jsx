@@ -1,12 +1,14 @@
 import { useCallback, useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import api from "../api/api";
+
 
 const NavBar = (props) => {
   const { onSearch, cartTotal } = props;
   const [open, setOpen] = useState(false);
   const [profile, setProfile] = useState(false);
-  const { isLoggedIn, setIsLoggedIn } = useAuth();
+  const { isLoggedIn, setIsLoggedIn, logout } = useAuth();
   const navigate = useNavigate();
   const [searchVal, setSearchVal] = useState("");
 
@@ -29,6 +31,21 @@ const NavBar = (props) => {
       action: "Logout",
     },
   ];
+
+  const handleLogout = async () => {
+    setProfile(false);
+    setOpen(false);
+    try {
+      await api.post(
+        `${import.meta.env.VITE_API_BASE_URL}/api/v1/auth/logout`
+      );
+    } catch (error) {
+      console.error("Logout failed:", error);
+    } finally {
+      logout();
+      navigate("/log-in");
+    }
+  };
 
   return (
     // mt-2 mx-4 rounded-full
@@ -117,13 +134,7 @@ const NavBar = (props) => {
             <button
               type="button"
               className="text-left"
-              onClick={() => {
-                localStorage.clear();
-                setUser(null);
-                setIsLoggedIn(false);
-                setOpen(false);
-                navigate("/log-in");
-              }}
+              onClick={handleLogout}
             >
               Logout
             </button>
@@ -173,11 +184,11 @@ const NavBar = (props) => {
       </div>
 
       {profile && (
-        <div 
+        <div
           className="fixed top-0 right-0 h-screen flex justify-end bg-white/30 backdrop-blur-xl w-full z-50"
           onClick={() => setProfile(false)}
         >
-          <div 
+          <div
             className="shadow-xl bg-white w-full sm:w-2/3 md:w-1/2 lg:w-[20%]"
             onClick={(e) => e.stopPropagation()}
           >
@@ -199,9 +210,9 @@ const NavBar = (props) => {
                     }
                     key={item.label}
                     onClick={() => {
-                      if (item.action) {
-                        localStorage.clear();
-                        setIsLoggedIn(false);
+                      if (item.action === "Logout") {
+                        handleLogout();
+                        return;
                       }
                       navigate(item.route);
                       setProfile(false);

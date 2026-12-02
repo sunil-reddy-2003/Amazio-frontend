@@ -1,20 +1,47 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { setAuthLogoutHandler } from "../api/api";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(() => !!localStorage.getItem("token"));
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    () => !!localStorage.getItem("token")
+  );
+
   const [redirectAfterLogin, setRedirectAfterLogin] = useState(null);
 
-  const [user, setUser] = useState(()=>{
-    const savedUser = JSON.parse(localStorage.getItem("user"));
-    return savedUser ? savedUser : null;
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user")) || null;
+    } catch {
+      return null;
+    }
   });
-  const [isAdmin, setIsAdmin] = useState(false);
+
+  const [isAdmin, setIsAdmin] = useState(() => {
+    try {
+      const savedUser = JSON.parse(localStorage.getItem("user"));
+      return savedUser?.role === "ADMIN";
+    } catch {
+      return false;
+    }
+  });
+
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    setIsLoggedIn(false);
+    setUser(null);
+    setIsAdmin(false);
+  };
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    setIsLoggedIn(Boolean(token));
+    setAuthLogoutHandler(logout);
+
+    return () => {
+      setAuthLogoutHandler(null);
+    };
   }, []);
 
   return (
@@ -24,10 +51,11 @@ export const AuthProvider = ({ children }) => {
         setIsLoggedIn,
         redirectAfterLogin,
         setRedirectAfterLogin,
-        setUser,
         user,
+        setUser,
         isAdmin,
-        setIsAdmin
+        setIsAdmin,
+        logout,
       }}
     >
       {children}
