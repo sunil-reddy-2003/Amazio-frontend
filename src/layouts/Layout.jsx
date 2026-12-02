@@ -13,12 +13,13 @@ const Layout = () => {
   const [searchText, setSearchText] = useState("");
   const [cartItems, setCartItems] = useState(() => {
     try {
-      const storedCart = localStorage.getItem("cartItems");
-      return storedCart ? JSON.parse(storedCart) : [];
+      const storedCart = JSON.parse(localStorage.getItem("cartItems"));
+      return storedCart ? storedCart : [];
     } catch {
       return [];
     }
   });
+
   const [address, setAddress] = useState({});
   const [addressList, setAddressList] = useState([]);
   const {user}=useAuth();

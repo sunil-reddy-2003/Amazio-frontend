@@ -6,7 +6,10 @@ export const AuthProvider = ({ children }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(() => !!localStorage.getItem("token"));
   const [redirectAfterLogin, setRedirectAfterLogin] = useState(null);
 
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(()=>{
+    const savedUser = JSON.parse(localStorage.getItem("user"));
+    return savedUser ? savedUser : null;
+  });
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {

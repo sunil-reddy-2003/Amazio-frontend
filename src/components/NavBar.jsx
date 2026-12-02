@@ -119,6 +119,7 @@ const NavBar = (props) => {
               className="text-left"
               onClick={() => {
                 localStorage.clear();
+                setUser(null);
                 setIsLoggedIn(false);
                 setOpen(false);
                 navigate("/log-in");

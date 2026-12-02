@@ -22,8 +22,12 @@ const LogIn = () => {
 
       if(request.data.success){
         console.log("inside postLogin: ", request.data.data);
+        const userData = request.data.data;
+
         localStorage.setItem("token", request.data.data.token);
-        setUser(request.data.data);
+        localStorage.setItem("user", JSON.stringify(userData));
+
+        setUser(userData);
 
         setIsLoggedIn(true);
         if (redirectAfterLogin) {
