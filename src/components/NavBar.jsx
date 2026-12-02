@@ -37,7 +37,9 @@ const NavBar = (props) => {
     setOpen(false);
     try {
       await api.post(
-        `${import.meta.env.VITE_API_BASE_URL}/api/v1/auth/logout`
+        `${import.meta.env.VITE_API_BASE_URL}/api/v1/auth/logout`,
+        {},
+        { withCredentials: true }
       );
     } catch (error) {
       console.error("Logout failed:", error);
